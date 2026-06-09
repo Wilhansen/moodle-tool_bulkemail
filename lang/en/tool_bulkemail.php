@@ -29,4 +29,4 @@ $string['bulkemail:sendbulkemails'] = 'Send bulk emails to lists of users';
 $string['confirmmessage'] = 'Do you really want to send the email above to all of these users?<br />{$a}';
 $string['email_from'] = 'Email from {$a}';
 $string['privacy:metadata'] = 'The bulk email tool does not store any user data.';
-
+$string['emailsqueued'] = 'Bulk emails have been successfully queued for processing. They will be pushed out in the background shortly via site cron.';

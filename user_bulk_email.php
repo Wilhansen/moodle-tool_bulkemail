@@ -47,24 +47,16 @@ if (empty($subject)) {
 }
 
 if ($confirm and !empty($message) and confirm_sesskey()) {
-    list($in, $params) = $DB->get_in_or_equal($SESSION->bulk_users);
-    $users = $DB->get_recordset_select('user', "id $in", $params);
-    if (empty($users)) {
-        redirect($return);
-    }
-    foreach ($users as $user) {
-        $recipient = null;
-        $messagingpref = get_user_preferences('message_processor_email_with_subject_email', null, $user);
-        $messagingpref = clean_param($messagingpref, PARAM_EMAIL);
-        if (!empty($messagingpref) && !empty($CFG->messagingallowemailoverride)) {
-            $recipient = clone($user);
-            $recipient->email = $messagingpref;
-        } else {
-            $recipient = $user;
-        }
-        email_to_user($recipient, $supportuser, $subject, $message, $message);
-    }
-    $users->close();
+    $task = new \tool_bulkemail\task\send_bulk_email_task();
+    $task->set_custom_data([
+        'userids'  => $SESSION->bulk_users,
+        'subject'  => $subject,
+        'message'  => $message,
+        'sender' => $supportuser
+    ]);
+    \core\task\manager::queue_adhoc_task($task);
+    \core\notification::success(get_string('emailsqueued', 'tool_bulkemail'));
+
     redirect($return);
 }
 
